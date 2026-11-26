@@ -251,9 +251,11 @@ export interface CreateSessionOptions {
   /** DSH conversation session id (workspace resolution). */
   sessionId?: string
   env?: Record<string, string>
+  /** Who owns the new terminal: the user (default) or the agent. */
+  owner?: 'user' | 'agent'
 }
 
-/** `POST /create` — a new user-owned interactive terminal. */
+/** `POST /create` — a new interactive terminal, user-owned unless `owner` says otherwise. */
 export async function createSession(options: CreateSessionOptions): Promise<SessionInfo> {
   const payload = await postJson('/create', {
     cols: Math.max(2, Math.round(options.cols)),
@@ -263,6 +265,7 @@ export async function createSession(options: CreateSessionOptions): Promise<Sess
     ...(options.shell !== undefined ? { shell: options.shell } : {}),
     ...(options.sessionId !== undefined ? { sessionId: options.sessionId } : {}),
     ...(options.env !== undefined ? { env: options.env } : {}),
+    ...(options.owner !== undefined ? { owner: options.owner } : {}),
   })
   const info = readSessionPayload(payload)
   if (!info) throw new ApiError('create returned an invalid session payload', 500)

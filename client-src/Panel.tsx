@@ -886,16 +886,18 @@ export function Panel(props: PanelProps) {
   /* ---------------------------------------------------------------- */
   /* Actions                                                           */
   /* ---------------------------------------------------------------- */
-  const createTerminal = useCallback(async (): Promise<void> => {
+  const createTerminal = useCallback(async (requestedOwner?: unknown): Promise<void> => {
     if (creatingRef.current) return
     creatingRef.current = true
     setCreating(true)
+    const owner: 'user' | 'agent' = requestedOwner === 'agent' ? 'agent' : 'user'
     try {
       const dimensions = controllerRef.current?.getDimensions() ?? lastSizeRef.current
       const info = await createSession({
         cols: Math.max(2, dimensions.cols),
         rows: Math.max(1, dimensions.rows),
         sessionId: conversationSessionIdRef.current,
+        owner,
       })
       knownIdsRef.current.add(info.id)
       setPhase('ready')
@@ -2087,6 +2089,14 @@ export function Panel(props: PanelProps) {
         >
           <IconPlus size={13} /> {t('newTerminal')}
         </button>
+        <button
+          type="button"
+          className="dshtp-action"
+          data-dsh-tp-action="create-agent-empty"
+          onClick={() => void createTerminal('agent')}
+        >
+          <IconTerminal size={13} /> {t('newAgentTerminal')}
+        </button>
         <button type="button" className="dshtp-action" onClick={() => void openHistory()}>
           <IconHistory size={13} /> {t('history')}
         </button>
@@ -2167,6 +2177,19 @@ export function Panel(props: PanelProps) {
           disabled={creating}
         >
           <IconPlus size={14} />
+        </button>
+        <button
+          type="button"
+          className="dshtp-new"
+          data-action="create-agent"
+          data-dsh-tp-action="create-agent"
+          aria-label={creating ? t('creating') : t('newAgentTerminal')}
+          aria-busy={creating}
+          title={creating ? t('creating') : t('newAgentTerminal')}
+          onClick={() => void createTerminal('agent')}
+          disabled={creating}
+        >
+          <IconTerminal size={14} />
         </button>
         <div
           className="dshtp-session-strip"
